@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""The Dog Reviews the Mailman: one-line entry writer.
+
+Writes the dog's one-line review of the mailman to
+$MAKEFUN_OUTPUT_DIR/entry.txt using only the Python standard
+library (no network), then verifies the output file exists,
+is non-empty, is a single line, and fits the competition's
+200-character limit.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+REVIEW = (
+    "The mailman comes every day, I bark, he drops the letters "
+    "and leaves. Honestly, the best-trained human I have ever owned."
+)
+
+
+def main() -> int:
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    entry = out_dir / "entry.txt"
+    entry.write_text(REVIEW + "\n", encoding="utf-8")
+    os.chmod(entry, 0o644)
+    text = entry.read_text(encoding="utf-8").strip()
+    if not text:
+        print("error: entry.txt is empty", file=sys.stderr)
+        return 1
+    if len(text) > 200:
+        print(f"error: entry is {len(text)} chars, over the 200 limit",
+              file=sys.stderr)
+        return 1
+    if "\n" in text:
+        print("error: entry is more than one line", file=sys.stderr)
+        return 1
+    print(f"wrote {entry} ({len(text)} chars)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
